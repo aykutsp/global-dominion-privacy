@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Global Dominion: Conquest</title>
+<meta name="description" content="Pick your country and take over a real world map in 5 minutes. Free on iPhone and Android, no ads, no purchases.">
+<meta property="og:title" content="Global Dominion: Conquest">
+<meta property="og:description" content="Pick your country and take over a real world map in 5 minutes.">
+<meta property="og:image" content="https://aykutsp.github.io/global-dominion-privacy/play/preview.png">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="500">
+<meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{display:grid;place-items:center;min-height:100vh;padding:24px 18px;background:linear-gradient(#2f7f8c,#1d5763 55%,#17303a);color:#fff8e6;font:600 17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
+main{width:100%;max-width:420px;display:grid;gap:16px}
+img{width:100%;max-width:340px;justify-self:center}
+h1{margin:0;font-size:24px;line-height:1.2}
+.code{margin:0;padding:14px;border-radius:16px;background:#fff8e6;color:#17303a;font:900 34px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;direction:ltr}
+a.button,button{display:flex;align-items:center;justify-content:center;min-height:56px;padding:0 18px;border:3px solid #12262f;border-radius:14px;font:inherit;font-weight:800;font-size:19px;text-decoration:none;cursor:pointer}
+.open{background:linear-gradient(#ffdf7a,#f6b52b 52%,#e09a12);color:#17303a;box-shadow:inset 0 2px 0 #fff2c0,0 5px 0 #12262f}
+.store{background:#fff8e6;color:#17303a;box-shadow:0 4px 0 #12262f}
+.copy{background:transparent;color:#fff8e6;border-color:#fff8e6;min-height:46px;font-size:16px}
+.stores{display:grid;gap:12px}
+p{margin:0}
+small{opacity:.85}
+[hidden]{display:none!important}
+</style>
+</head><body>
+<main>
+  <img src="logo.svg" alt="Global Dominion" width="744" height="382">
+  <h1 id="title"></h1>
+  <p class="code" id="code" hidden></p>
+  <a class="button open" id="open" href="#" hidden></a>
+  <button class="copy" id="copy" type="button" hidden></button>
+  <p id="hint"><small></small></p>
+  <div class="stores">
+    <a class="button store" id="ios" href="https://apps.apple.com/app/id6849989189">App Store</a>
+    <a class="button store" id="android" href="https://play.google.com/store/apps/details?id=com.global.dominion">Google Play</a>
+  </div>
+</main>
+<script>
+(function () {
+  // Words for each language of the game: title with a friend code, with a match code, without a code; open; copy; copied; hint.
+  var W = {
+    en: ['Add me as a friend in Global Dominion', 'Join my match in Global Dominion', 'Pick your country. Take the world in 5 minutes.', 'Open in the game', 'Copy code', 'Copied', 'No game yet? Install it, then paste the code on the Friends screen.'],
+    tr: ['Global Dominion\'da beni arkadaş olarak ekle', 'Global Dominion\'da maçıma katıl', 'Ülkeni seç. Dünyayı 5 dakikada fethet.', 'Oyunda aç', 'Kodu kopyala', 'Kopyalandı', 'Oyun yüklü değil mi? Yükle, sonra kodu Arkadaşlar ekranına yapıştır.'],
+    es: ['Agrégame como amigo en Global Dominion', 'Únete a mi partida en Global Dominion', 'Elige tu país. Conquista el mundo en 5 minutos.', 'Abrir en el juego', 'Copiar código', 'Copiado', '¿Aún no tienes el juego? Instálalo y pega el código en la pantalla de amigos.'],
+    pt: ['Me adicione como amigo no Global Dominion', 'Entre na minha partida no Global Dominion', 'Escolha seu país. Conquiste o mundo em 5 minutos.', 'Abrir no jogo', 'Copiar código', 'Copiado', 'Ainda não tem o jogo? Instale e cole o código na tela de amigos.'],
+    fr: ['Ajoute-moi en ami dans Global Dominion', 'Rejoins ma partie dans Global Dominion', 'Choisis ton pays. Conquiers le monde en 5 minutes.', 'Ouvrir dans le jeu', 'Copier le code', 'Copié', 'Pas encore le jeu ? Installe-le, puis colle le code dans l’écran Amis.'],
+    de: ['Füge mich in Global Dominion als Freund hinzu', 'Tritt meiner Partie in Global Dominion bei', 'Wähle dein Land. Erobere die Welt in 5 Minuten.', 'Im Spiel öffnen', 'Code kopieren', 'Kopiert', 'Noch kein Spiel? Installiere es und füge den Code im Freunde-Bildschirm ein.'],
+    ru: ['Добавь меня в друзья в Global Dominion', 'Присоединяйся к моему матчу в Global Dominion', 'Выбери страну. Захвати мир за 5 минут.', 'Открыть в игре', 'Скопировать код', 'Скопировано', 'Игры ещё нет? Установи её и вставь код на экране друзей.'],
+    ar: ['أضفني صديقًا في Global Dominion', 'انضم إلى مباراتي في Global Dominion', 'اختر بلدك. اغزُ العالم في 5 دقائق.', 'افتح في اللعبة', 'انسخ الرمز', 'تم النسخ', 'لا تملك اللعبة بعد؟ ثبّتها ثم الصق الرمز في شاشة الأصدقاء.'],
+    hi: ['Global Dominion में मुझे दोस्त बनाएँ', 'Global Dominion में मेरे मैच से जुड़ें', 'अपना देश चुनें। 5 मिनट में दुनिया जीतें।', 'गेम में खोलें', 'कोड कॉपी करें', 'कॉपी हो गया', 'गेम नहीं है? इंस्टॉल करें, फिर दोस्त स्क्रीन पर कोड पेस्ट करें।'],
+    id: ['Tambahkan aku sebagai teman di Global Dominion', 'Ikut pertandinganku di Global Dominion', 'Pilih negaramu. Taklukkan dunia dalam 5 menit.', 'Buka di game', 'Salin kode', 'Tersalin', 'Belum punya game-nya? Pasang, lalu tempel kode di layar Teman.'],
+    ja: ['Global Dominionでフレンドになろう', 'Global Dominionの試合に参加しよう', '国を選んで、5分で世界を制覇。', 'ゲームで開く', 'コードをコピー', 'コピーしました', 'まだゲームがない？インストールして、フレンド画面にコードを貼り付けてね。'],
+    ko: ['Global Dominion에서 친구 추가해 줘', 'Global Dominion 경기에 참여해', '나라를 고르고 5분 만에 세계를 정복하세요.', '게임에서 열기', '코드 복사', '복사됨', '아직 게임이 없나요? 설치한 뒤 친구 화면에 코드를 붙여 넣으세요.'],
+    zh: ['在 Global Dominion 中加我为好友', '加入我在 Global Dominion 的比赛', '选择你的国家，5 分钟征服世界。', '在游戏中打开', '复制代码', '已复制', '还没有游戏？安装后在好友界面粘贴代码。']
+  };
+  var langs = (navigator.languages || [navigator.language || 'en']).map(function (l) { return String(l).slice(0, 2).toLowerCase(); });
+  var lang = langs.filter(function (l) { return W[l]; })[0] || 'en';
+  var w = W[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+  // Same letters as the game's codes: no I, L, O, 0 or 1.
+  var raw = decodeURIComponent(location.hash.slice(1)).toUpperCase().replace(/[\s-]/g, '');
+  var code = /^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]+$/.test(raw) && (raw.length === 8 || raw.length === 5) ? raw : '';
+  var $ = function (id) { return document.getElementById(id); };
+  var ua = navigator.userAgent;
+  var android = /Android/i.test(ua);
+  var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var stores = { ios: $('ios').href, android: $('android').href };
+
+  $('title').textContent = code ? w[code.length === 8 ? 0 : 1] : w[2];
+  if (ios) $('android').hidden = true;
+  if (android) $('ios').hidden = true;
+  if (!code) { $('hint').hidden = true; return; }
+
+  $('code').hidden = false;
+  $('code').textContent = code.length === 8 ? code.slice(0, 4) + '-' + code.slice(4) : code;
+  $('hint').firstElementChild.textContent = w[6];
+
+  var own = 'globaldominion://join/' + code;
+  var open = $('open');
+  if (android || ios) {
+    open.hidden = false;
+    open.textContent = w[3];
+    open.href = android
+      ? 'intent://join/' + code + '#Intent;scheme=globaldominion;package=com.global.dominion;S.browser_fallback_url=' + encodeURIComponent(stores.android) + ';end'
+      : own;
+    if (ios) open.addEventListener('click', function () {
+      // When the game is not there, Safari stays on this page; then the store opens instead.
+      var left = false;
+      var gone = function () { left = true; };
+      document.addEventListener('visibilitychange', gone, { once: true });
+      window.addEventListener('pagehide', gone, { once: true });
+      setTimeout(function () { if (!left && !document.hidden) location.href = stores.ios; }, 1600);
+    });
+  }
+
+  var copy = $('copy');
+  if (navigator.clipboard) {
+    copy.hidden = false;
+    copy.textContent = w[4];
+    copy.addEventListener('click', function () {
+      navigator.clipboard.writeText('#' + $('code').textContent).then(function () { copy.textContent = w[5]; });
+    });
+  }
+})();
+</script>
+</body></html>
